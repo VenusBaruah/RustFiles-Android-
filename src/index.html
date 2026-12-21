@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-glass="off">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Rustfiles</title>
+<style>
+  :root {
+    --purple-1: #8c6eff;
+    --purple-2: #7250f5;
+    --purple-3: #5b38e6;
+    --mint: #2dd4bf;
+    --bg: #f5f4fb;
+    --surface: #ffffff;
+    --surface-2: #efedf8;
+    --text: #1e1b3a;
+    --muted: #8b88a8;
+    --border: rgba(114, 80, 245, 0.09);
+    --shadow: 0 10px 26px rgba(91, 56, 230, 0.08);
+    --nav-bg: rgba(255, 255, 255, 0.94);
+    --blur: 0px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f0e1c;
+    --surface: #19182d;
+    --surface-2: #242240;
+    --text: #f3f2ff;
+    --muted: #9894bd;
+    --border: rgba(167, 139, 250, 0.14);
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    --nav-bg: rgba(25, 24, 45, 0.94);
+  }
+  [data-glass="on"][data-theme="light"] {
+    --bg: #eae5ff;
+    --surface: rgba(255, 255, 255, 0.56);
+    --surface-2: rgba(255, 255, 255, 0.42);
+    --border: rgba(255, 255, 255, 0.72);
+    --shadow: 0 10px 30px rgba(103, 71, 235, 0.12);
+    --nav-bg: rgba(255, 255, 255, 0.58);
+    --blur: 20px;
+  }
+  [data-glass="on"][data-theme="dark"] {
+    --bg: #0b0a18;
+    --surface: rgba(30, 28, 56, 0.48);
+    --surface-2: rgba(45, 42, 82, 0.42);
+    --border: rgba(255, 255, 255, 0.15);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+    --nav-bg: rgba(26, 24, 52, 0.58);
+    --blur: 22px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .glass-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    overflow: hidden;
+  }
+  [data-glass="on"] .glass-orbs { opacity: 1; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(68px); }
+  .o1 { width: 270px; height: 270px; top: -60px; left: -60px; background: rgba(140, 110, 255, 0.46); }
+  .o2 { width: 250px; height: 250px; top: 36%; right: -80px; background: rgba(45, 212, 191, 0.36); }
+  .o3 { width: 250px; height: 250px; bottom: -50px; left: 10%; background: rgba(244, 114, 182, 0.35); }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(var(--blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  }
+
+  /* Splash */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: linear-gradient(160deg, #987aff 0%, #7452f6 52%, #5936e5 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(54px + env(safe-area-inset-top)) 28px calc(36px + env(safe-area-inset-bottom));
+    transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; transform: translateY(-16px); }
+  .splash-ring {
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 24px rgba(255,255,255,0.06);
+  }
+  .splash-copy { text-align: center; }
+  .splash-copy h1 { font-size: 26px; line-height: 1.24; font-weight: 800; margin-bottom: 22px; }
+  .mint-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 14px 36px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0b2e27;
+    background: linear-gradient(90deg, #74f2c6, #2dd4bf);
+    box-shadow: 0 12px 24px rgba(45, 212, 191, 0.34);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .mint-btn:active { transform: scale(0.96); }
+  .loader-box { width: 100%; max-width: 300px; text-align: center; }
+  .loader-box small { display: block; opacity: 0.9; font-size: 12px; margin-bottom: 8px; }
+  .track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; }
+  .fill { height: 100%; width: 78%; border-radius: 999px; background: #7df9c6; transition: width 0.25s ease; }
+
+  /* Header */
+  .topbar {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+  [data-glass="on"] .topbar { background: transparent; }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(var(--blur));
+    transition: transform 0.14s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.hidden-btn { display: none; }
+  .title { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Search */
+  .search-wrap { position: relative; z-index: 29; padding: 0 16px; max-height: 0; overflow: hidden; flex-shrink: 0; background: var(--bg); transition: max-height 0.24s ease, padding 0.24s ease; }
+  [data-glass="on"] .search-wrap { background: transparent; }
+  .search-wrap.open { max-height: 62px; padding-bottom: 10px; }
+  .search-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    box-shadow: var(--shadow);
+  }
+
+  /* Scrollable content */
+  .content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px 16px calc(112px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+  .view { display: none; }
+  .view.active { display: block; animation: viewIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Permission Alert */
+  .perm-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.28);
+    color: #f43f5e;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .perm-banner.show { display: flex; }
+
+  /* Hero Storage Card */
+  .hero {
+    border-radius: 26px;
+    padding: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #9174ff 0%, #704ef4 55%, #5a37e5 100%);
+    box-shadow: 0 18px 34px rgba(91, 56, 230, 0.28);
+    margin-bottom: 18px;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero:active { transform: scale(0.98); }
+  .hero-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .hero-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #f9a8d4, #ec4899);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 18px rgba(244, 114, 182, 0.34);
+  }
+  .hero h2 { font-size: 19px; font-weight: 800; margin-bottom: 2px; }
+  .hero p { font-size: 12px; opacity: 0.88; }
+  .stats { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.94; margin-bottom: 9px; font-weight: 600; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.24); }
+  .bar-fill {
+    height: 100%;
+    width: 45%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5eead4, #99f6e4, #5eead4);
+    background-size: 200% 100%;
+    animation: shimmer 3.2s linear infinite;
+    position: relative;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill::after {
+    content: "";
+    position: absolute;
+    right: -7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid #34d399;
+  }
+
+  /* 2x3 Category Grid with Circular Storage Rings */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 14px; width: 100%; }
+  .cat {
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cat:active { transform: scale(0.96); }
+  .cat-info { flex: 1; min-width: 0; }
+  .cat-info h3 { font-size: 13px; font-weight: 700; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-info span { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .ring-wrap {
+    width: 34px;
+    height: 34px;
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .ring-wrap svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 3.5; }
+  .ring-fg {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 87.96;
+    stroke-dashoffset: 87.96;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ring-pct { position: absolute; font-size: 8px; font-weight: 800; color: var(--text); }
+  .ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .pink { background: linear-gradient(135deg, #f9a8d4, #ec4899); }
+  .orange { background: linear-gradient(135deg, #fdba74, #f97316); }
+  .sky { background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
+  .teal { background: linear-gradient(135deg, #6ee7b7, #14b8a6); }
+  .yellow { background: linear-gradient(135deg, #fde047, #f59e0b); }
+  .violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+  .indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); }
+  .rose { background: linear-gradient(135deg, #fda4af, #f43f5e); }
+  .cat h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 1px; }
+  .cat span { font-size: 11px; color: var(--muted); }
+
+  /* Recycle Bin Banner */
+  .bin-card {
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bin-card:active { transform: scale(0.97); }
+  .bin-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(244, 63, 94, 0.14);
+    color: #f43f5e;
+  }
+
+  /* Section Head */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+  .sec-head h3 { font-size: 15.5px; font-weight: 800; }
+  .link-btn { background: none; border: none; color: var(--purple-1); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+  /* Breadcrumb Bar */
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 2px 0 10px;
+    scrollbar-width: none;
+  }
+  .crumbs::-webkit-scrollbar { display: none; }
+  .crumb {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .crumb.current { color: var(--purple-1); background: rgba(140, 110, 255, 0.15); }
+
+  /* Segmented Control */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    margin-bottom: 10px;
+    backdrop-filter: blur(var(--blur));
+  }
+  .seg button {
+    border: none;
+    border-radius: 999px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .seg button.active {
+    background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(114, 80, 245, 0.28);
+  }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(var(--blur));
+    transition: transform 0.14s ease;
+  }
+  .pill-btn:active { transform: scale(0.94); }
+  .pill-btn.danger { color: #f43f5e; border-color: rgba(244, 63, 94, 0.26); }
+  .item-count-pill { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* File Rows, Grid View & Thumbnails */
+  .list { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+  .list.grid-view {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+  .list.grid-view .row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+    gap: 7px;
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .list.grid-view .thumb-wrap {
+    width: 100%;
+    height: clamp(88px, 28vw, 120px);
+    border-radius: 13px;
+  }
+  .list.grid-view .row-meta { text-align: center; width: 100%; min-width: 0; }
+  .list.grid-view .row-meta h4 { font-size: 12px; }
+  .list.grid-view .row-meta p { font-size: 10.5px; }
+  .list.grid-view .more-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    background: rgba(15, 14, 28, 0.5);
+    color: #fff;
+    border-radius: 9px;
+    backdrop-filter: blur(6px);
+  }
+  .list.grid-view .row-actions {
+    justify-content: center;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .row {
+    border-radius: 18px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    animation: itemIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .row:active { transform: scale(0.975); }
+  .thumb-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .thumb-wrap img.thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .thumb-wrap img.thumb.loaded { opacity: 1; }
+  .row-meta { flex: 1; min-width: 0; }
+  .row-meta h4 { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+  .row-meta p { font-size: 11px; color: var(--muted); }
+  .row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .mini-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn.restore { background: rgba(45, 212, 191, 0.18); color: #0d9488; }
+  [data-theme="dark"] .mini-btn.restore { color: #5eead4; }
+  .mini-btn.del { background: rgba(244, 63, 94, 0.15); color: #f43f5e; }
+  .more-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 20px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .more-btn:active { background: var(--surface-2); transform: scale(0.9); }
+
+  /* Multi-Select Checkmark & Bar */
+  .row.selected {
+    border-color: var(--purple-1);
+    background: rgba(140, 110, 255, 0.12);
+  }
+  .check-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    display: none;
+    place-items: center;
+    flex-shrink: 0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    transition: all 0.16s ease;
+  }
+  .select-mode .check-dot { display: grid; }
+  .select-mode .more-btn { display: none; }
+  .row.selected .check-dot {
+    background: linear-gradient(135deg, #8c6eff, #5b38e6);
+    border-color: transparent;
+  }
+  .list.grid-view .check-dot {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(15, 14, 28, 0.45);
+    border-color: rgba(255,255,255,0.85);
+    z-index: 2;
+  }
+  .list.grid-view .row.selected .check-dot {
+    background: linear-gradient(135deg, #8c6eff, #5b38e6);
+    border-color: #fff;
+  }
+  .sel-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(180px);
+    opacity: 0;
+    pointer-events: none;
+    width: calc(100% - 28px);
+    max-width: 452px;
+    padding: 9px 10px;
+    border-radius: 18px;
+    background: #1e1b3a;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.38);
+    z-index: 32;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .sel-bar.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .sel-bar .sbtn {
+    border: none;
+    border-radius: 11px;
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255,255,255,0.14);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sel-bar .sbtn.danger { background: rgba(244, 63, 94, 0.85); }
+  .sel-bar .scount { font-size: 11.5px; font-weight: 800; padding: 0 4px; white-space: nowrap; }
+
+  /* Floating Clipboard Bar */
+  .clip-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(180px);
+    opacity: 0;
+    pointer-events: none;
+    width: calc(100% - 32px);
+    max-width: 448px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, #7c5cff, #5b38e6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 14px 30px rgba(91, 56, 230, 0.38);
+    z-index: 31;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .clip-bar.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .clip-bar span { flex: 1; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip-bar button { border: none; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .clip-cancel { background: rgba(255,255,255,0.2); color: #fff; }
+  .clip-paste { background: #74f2c6; color: #0b2e27; }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: calc(100% - 36px);
+    max-width: 444px;
+    height: 62px;
+    border-radius: 24px;
+    background: var(--nav-bg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 30;
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    color: var(--muted);
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .nav-btn:active { transform: scale(0.9); }
+  .nav-btn.active { color: var(--purple-1); background: rgba(140, 110, 255, 0.14); }
+  .fab {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    background: linear-gradient(135deg, #8c6eff, #5b38e6);
+    box-shadow: 0 10px 20px rgba(114, 80, 245, 0.34);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .fab:active { transform: scale(0.9); }
+
+  /* Sheets & Modals */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(12, 10, 28, 0.48);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+  .folder-sheet {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 34px 34px 0 0;
+    padding: 36px 24px calc(26px + env(safe-area-inset-bottom));
+    color: #fff;
+    background: linear-gradient(165deg, #8f70ff 0%, #6d4cf2 65%, #5935e3 100%);
+    position: relative;
+    text-align: center;
+    animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet-crest {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a78bfa, #6366f1);
+    border: 6px solid var(--bg);
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 8px 20px rgba(91, 56, 230, 0.35);
+  }
+  .mode-tabs {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(255,255,255,0.16);
+    padding: 4px;
+    border-radius: 999px;
+    margin: 12px 0 16px;
+  }
+  .mode-tabs button {
+    border: none;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    background: transparent;
+    cursor: pointer;
+  }
+  .mode-tabs button.active { background: #fff; color: #5b38e6; }
+  .folder-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 18px;
+  }
+  .folder-input::placeholder { color: rgba(255,255,255,0.72); }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cancel-btn, .create-btn { border: none; border-radius: 16px; padding: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .cancel-btn { color: #fff; background: rgba(255,255,255,0.22); }
+  .create-btn { color: #0b2e27; background: linear-gradient(90deg, #74f2c6, #2dd4bf); box-shadow: 0 10px 20px rgba(45, 212, 191, 0.32); }
+
+  .settings-sheet {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 28px 28px 0 0;
+    padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    max-height: 82vh;
+    overflow-y: auto;
+    animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-of-type { border-bottom: none; }
+  .switch {
+    width: 50px; height: 28px; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--border); position: relative; cursor: pointer; transition: background 0.2s ease; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); transition: transform 0.2s ease;
+  }
+  .switch.on { background: linear-gradient(90deg, #8c6eff, #2dd4bf); }
+  .switch.on::after { transform: translateX(22px); }
+
+  .action-item {
+    display: flex; align-items: center; gap: 12px; padding: 13px 12px;
+    border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background 0.16s ease, transform 0.12s ease;
+  }
+  .action-item:active { background: var(--surface-2); transform: scale(0.985); }
+  .action-item.danger { color: #f43f5e; }
+  .sort-opt { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .sort-opt.active { background: rgba(140, 110, 255, 0.14); color: var(--purple-1); }
+  .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .detail-row span:first-child { color: var(--muted); flex-shrink: 0; }
+  .detail-row span:last-child { text-align: right; word-break: break-all; font-weight: 600; }
+
+  /* Full-screen Media / Text Viewer */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(9, 8, 20, 0.96);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    animation: fadeIn 0.2s ease;
+  }
+  .viewer.open { display: flex; }
+  .viewer-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .viewer-title { flex: 1; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vbtn {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12);
+    color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .viewer-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; min-height: 0; position: relative; touch-action: none; }
+  .viewer-body img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  .gallery-counter { font-size: 11px; opacity: 0.78; font-weight: 700; margin-top: 2px; }
+  .v-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 52px; border-radius: 12px; border: none;
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 22px;
+    display: grid; place-items: center; cursor: pointer; z-index: 3;
+    backdrop-filter: blur(6px);
+  }
+  .v-nav.prev { left: 6px; }
+  .v-nav.next { right: 6px; }
+  .v-nav:active { background: rgba(255,255,255,0.28); }
+  .viewer-body video { width: 100%; max-height: 75vh; border-radius: 14px; background: #000; }
+  .audio-stage {
+    width: 100%; max-width: 340px; padding: 28px 22px; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(140,110,255,0.32), rgba(45,212,191,0.22));
+    border: 1px solid rgba(255,255,255,0.16); text-align: center;
+  }
+  .audio-disc {
+    width: 110px; height: 110px; border-radius: 50%; margin: 0 auto 18px;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    display: grid; place-items: center; box-shadow: 0 12px 28px rgba(140,110,255,0.42);
+  }
+  .viewer-body audio { width: 100%; margin-top: 16px; }
+  .text-pre {
+    width: 100%; height: 100%; overflow: auto; padding: 14px; border-radius: 14px;
+    background: #141326; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    max-width: calc(100% - 36px);
+    transform: translateX(-50%) translateY(calc(-100% - 48px - env(safe-area-inset-top)));
+    opacity: 0;
+    pointer-events: none;
+    background: #1e1b3a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    z-index: 120;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes viewIn { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes itemIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="glass-orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn hidden-btn" id="leftBtn" aria-label="Back">
+      <svg id="leftIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
+    <div class="title" id="pageTitle">Rustfiles</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="viewToggle" onclick="toggleViewMode()" aria-label="Grid or List view">
+        <svg id="viewIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/>
+          <rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="searchToggle" aria-label="Search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="search-wrap" id="searchWrap">
+    <input class="search-input" id="searchInput" type="search" placeholder="Search files and folders..." />
+  </div>
+
+  <main class="content">
+    <!-- HOME VIEW -->
+    <section class="view active" id="homeView">
+      <div class="perm-banner" id="permBanner" onclick="requestAllFiles()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span>Tap to grant All Files Access for full browsing</span>
+      </div>
+
+      <div class="hero" id="openRootCard">
+        <div class="hero-row">
+          <div class="hero-badge">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>
+          </div>
+          <div>
+            <h2>Device Storage</h2>
+            <p id="heroSub">Calculating free space...</p>
+          </div>
+        </div>
+        <div class="stats">
+          <span id="storageUsedText">0 GB of 0 GB used</span>
+          <span id="storagePctText">0%</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="storageBar"></div></div>
+      </div>
+
+      <div class="grid">
+        <div class="cat card" onclick="openCategory('picture','Picture')">
+          <div class="ico pink" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/></svg></div>
+          <div class="cat-info"><h3>Picture</h3><span id="sz-picture">Photos</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-picture" cx="18" cy="18" r="14" stroke="#ec4899"/></svg><span class="ring-pct" id="pc-picture">0%</span></div>
+        </div>
+        <div class="cat card" onclick="openCategory('video','Video')">
+          <div class="ico orange" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="M17 10l4-2v8l-4-2z"/></svg></div>
+          <div class="cat-info"><h3>Video</h3><span id="sz-video">Clips</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-video" cx="18" cy="18" r="14" stroke="#f97316"/></svg><span class="ring-pct" id="pc-video">0%</span></div>
+        </div>
+        <div class="cat card" onclick="openCategory('audio','Audio')">
+          <div class="ico violet" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div class="cat-info"><h3>Audio</h3><span id="sz-audio">Music</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-audio" cx="18" cy="18" r="14" stroke="#7c3aed"/></svg><span class="ring-pct" id="pc-audio">0%</span></div>
+        </div>
+        <div class="cat card" onclick="openCategory('docs','Docs')">
+          <div class="ico indigo" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div>
+          <div class="cat-info"><h3>Docs</h3><span id="sz-docs">PDF &amp; Text</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-docs" cx="18" cy="18" r="14" stroke="#4f46e5"/></svg><span class="ring-pct" id="pc-docs">0%</span></div>
+        </div>
+        <div class="cat card" onclick="openBrowser(currentRoot, 'My Files')">
+          <div class="ico sky" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/></svg></div>
+          <div class="cat-info"><h3>My File</h3><span id="sz-other">Internal</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-other" cx="18" cy="18" r="14" stroke="#38bdf8"/></svg><span class="ring-pct" id="pc-other">0%</span></div>
+        </div>
+        <div class="cat card" onclick="openCategory('apps','Apps')">
+          <div class="ico teal" style="width:36px;height:36px;border-radius:11px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></div>
+          <div class="cat-info"><h3>Apps</h3><span id="sz-apps">APK Files</span></div>
+          <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="rg-apps" cx="18" cy="18" r="14" stroke="#14b8a6"/></svg><span class="ring-pct" id="pc-apps">0%</span></div>
+        </div>
+      </div>
+
+      <div class="bin-card card" onclick="openTrash()">
+        <div class="ico rose" style="width:40px;height:40px;border-radius:12px;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:14px;font-weight:700;margin-bottom:1px;">Recycle Bin</h3>
+          <span style="font-size:11px;color:var(--muted);">Restore or permanently delete</span>
+        </div>
+        <span class="bin-badge" id="binCountBadge">0 items</span>
+      </div>
+
+      <div id="recentsSection">
+        <div class="sec-head">
+          <h3>Recent Files</h3>
+          <button class="link-btn" onclick="openCategory('recents','Recent Files')">View All</button>
+        </div>
+        <div class="list" id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- BROWSER VIEW -->
+    <section class="view" id="browserView">
+      <div class="crumbs" id="crumbsBar"></div>
+      <div class="seg" id="segBar">
+        <button class="active" id="tabStorage" onclick="switchSeg('storage')">Storage</button>
+        <button id="tabRecents" onclick="switchSeg('recents')">Recents</button>
+      </div>
+      <div class="toolbar">
+        <span class="item-count-pill" id="browserCount">0 items</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="pill-btn" id="selectToggleBtn" onclick="toggleSelectMode()">Select</button>
+          <button class="pill-btn danger" id="emptyBinBtn" style="display:none;" onclick="confirmEmptyTrash()">Empty Bin</button>
+          <button class="pill-btn" id="sortBtn" onclick="openSortSheet()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span id="sortLabel">Name ↑</span>
+          </button>
+        </div>
+      </div>
+      <div class="list" id="browserList"></div>
+    </section>
+  </main>
+
+  <!-- Floating Multi-Select Action Bar -->
+  <div class="sel-bar" id="selBar">
+    <span class="scount" id="selCount">0</span>
+    <button class="sbtn" onclick="selectAllToggle()">All</button>
+    <button class="sbtn" onclick="multiClipboard('copy')">Copy</button>
+    <button class="sbtn" onclick="multiClipboard('move')">Move</button>
+    <button class="sbtn danger" onclick="multiTrash()">Trash</button>
+    <button class="sbtn" onclick="exitSelectMode()">✕</button>
+  </div>
+
+  <!-- Floating Clipboard Bar -->
+  <div class="clip-bar" id="clipBar">
+    <span id="clipLabel">1 item copied</span>
+    <button class="clip-cancel" onclick="clearClipboard()">Cancel</button>
+    <button class="clip-paste" onclick="pasteHere()">Paste</button>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" id="navHome" onclick="goHome()" aria-label="Home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+    </button>
+    <button class="nav-btn" id="navFiles" onclick="openBrowser(currentRoot, 'Storage')" aria-label="Files">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+    </button>
+    <button class="fab" id="newFolderBtn" aria-label="New Folder or File">+</button>
+    <button class="nav-btn" onclick="openSettings()" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </nav>
+</div>
+
+<!-- Create Folder / File Sheet -->
+<div class="backdrop" id="folderBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="folder-sheet">
+    <div class="sheet-crest">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>
+    </div>
+    <div class="mode-tabs">
+      <button class="active" id="modeFolder" onclick="setCreateMode('folder')">Folder</button>
+      <button id="modeFile" onclick="setCreateMode('file')">File</button>
+    </div>
+    <h3 id="createTitle" style="font-size:17px;font-weight:700;margin-bottom:14px;">Enter Folder Name</h3>
+    <input class="folder-input" id="folderNameInput" placeholder="e.g. Projects" />
+    <div class="sheet-actions">
+      <button class="cancel-btn" onclick="closeSheets()">Cancel</button>
+      <button class="create-btn" onclick="confirmCreate()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Sheet -->
+<div class="backdrop" id="renameBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="folder-sheet">
+    <div class="sheet-crest">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </div>
+    <h3 style="font-size:17px;font-weight:700;margin:10px 0 14px;">Rename Item</h3>
+    <input class="folder-input" id="renameInput" placeholder="New name" />
+    <div class="sheet-actions">
+      <button class="cancel-btn" onclick="closeSheets()">Cancel</button>
+      <button class="create-btn" onclick="confirmRename()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- File Actions Sheet -->
+<div class="backdrop" id="actionBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="settings-sheet">
+    <h3 id="actionTitle" style="font-size:16px;font-weight:800;margin-bottom:2px;word-break:break-all;"></h3>
+    <p id="actionSub" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></p>
+    <div id="actionList"></div>
+  </div>
+</div>
+
+<!-- Details Sheet -->
+<div class="backdrop" id="detailsBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="settings-sheet">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">File Details</h3>
+    <div id="detailsBody"></div>
+    <button class="mint-btn" style="width:100%;margin-top:16px;padding:13px;" onclick="closeSheets()">Close</button>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="backdrop" id="settingsBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="settings-sheet">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:8px;">Settings &amp; Appearance</h3>
+    <div class="toggle-row">
+      <div><strong style="font-size:14px;display:block;">Dark Mode</strong><span style="font-size:12px;color:var(--muted);">Light &amp; deep indigo dark theme</span></div>
+      <div class="switch" id="darkSwitch" onclick="toggleDark()"></div>
+    </div>
+    <div class="toggle-row">
+      <div><strong style="font-size:14px;display:block;">Frosted Glass</strong><span style="font-size:12px;color:var(--muted);">Translucent blur cards over orbs</span></div>
+      <div class="switch" id="glassSwitch" onclick="toggleGlass()"></div>
+    </div>
+    <div class="toggle-row">
+      <div><strong style="font-size:14px;display:block;">Show Hidden Files</strong><span style="font-size:12px;color:var(--muted);">Reveal dot-files in folders</span></div>
+      <div class="switch" id="hiddenSwitch" onclick="toggleHidden()"></div>
+    </div>
+    <div class="toggle-row">
+      <div><strong style="font-size:14px;display:block;">Show Recent Files</strong><span style="font-size:12px;color:var(--muted);">Display Recent Files on the home page</span></div>
+      <div class="switch" id="recentsSwitch" onclick="toggleRecents()"></div>
+    </div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="requestAllFiles()">
+      <div><strong style="font-size:14px;display:block;">All Files Access</strong><span style="font-size:12px;color:var(--muted);">Open Android storage permission settings</span></div>
+      <span style="color:var(--purple-1);font-weight:800;">›</span>
+    </div>
+    <button class="mint-btn" style="width:100%;margin-top:16px;padding:13px;" onclick="closeSheets()">Done</button>
+  </div>
+</div>
+
+<!-- Sort Sheet -->
+<div class="backdrop" id="sortBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="settings-sheet">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:10px;">Sort Files By</h3>
+    <div class="sort-opt" data-sort="name" onclick="setSort('name')"><span>Name</span><span id="sdir-name"></span></div>
+    <div class="sort-opt" data-sort="date" onclick="setSort('date')"><span>Date Modified</span><span id="sdir-date"></span></div>
+    <div class="sort-opt" data-sort="size" onclick="setSort('size')"><span>File Size</span><span id="sdir-size"></span></div>
+    <div class="sort-opt" data-sort="type" onclick="setSort('type')"><span>File Type</span><span id="sdir-type"></span></div>
+    <button class="mint-btn" style="width:100%;margin-top:14px;padding:13px;" onclick="closeSheets()">Done</button>
+  </div>
+</div>
+
+<!-- Universal In-App Viewer (Image / Video / Audio / Text) -->
+<div class="viewer" id="viewer">
+  <div class="viewer-top">
+    <button class="vbtn" onclick="closeViewer()">Close</button>
+    <div style="flex:1;min-width:0;">
+      <div class="viewer-title" id="viewerTitle">Preview</div>
+      <div class="gallery-counter" id="galleryCounter" style="display:none;"></div>
+    </div>
+    <button class="vbtn" id="viewerOpenExt" onclick="openActiveWithApp()">Open With</button>
+    <button class="vbtn" id="viewerShare" onclick="shareActive()">Share</button>
+  </div>
+  <div class="viewer-body" id="viewerBody"></div>
+</div>
+
+<div class="toast" id="toast" onclick="hideToast()"></div>
+
+<script>
+  const invoke = window.__TAURI__?.core?.invoke;
+  const convertFileSrc = window.__TAURI__?.core?.convertFileSrc;
+  const androidBridge = window.ZomoAndroid;
+
+  const IMG_EXTS = new Set(["jpg","jpeg","png","webp","gif","bmp","heic","heif","svg"]);
+  const VID_EXTS = new Set(["mp4","mkv","mov","avi","webm","3gp","m4v"]);
+  const AUD_EXTS = new Set(["mp3","wav","ogg","m4a","flac","aac","opus","wma","amr"]);
+  const TXT_EXTS = new Set(["txt","md","log","json","xml","csv","ini","yaml","yml","toml","js","ts","rs","kt","java","py","html","css","sh","sql","env","cfg","conf","gradle","pro","c","cpp","h","go","rtf"]);
+
+  let currentRoot = "/storage/emulated/0";
+  let currentPath = currentRoot;
+  let pathStack = [];
+  let inBrowser = false;
+  let inTrash = false;
+  let activeCategory = null;
+  let lastBrowserItems = [];
+  let createMode = "folder";
+  let activeItem = null;
+  let clipboard = null; // { mode: 'copy'|'move', items: [...] }
+  let selectMode = false;
+  let selectedPaths = new Set();
+  let photoGallery = [];
+  let photoIndex = 0;
+  let lastListId = "browserList";
+  let sortKey = localStorage.getItem("zomo_sort") || "name";
+  let sortDir = localStorage.getItem("zomo_sort_dir") || "asc";
+  let showHidden = localStorage.getItem("zomo_hidden") === "on";
+  let showRecents = localStorage.getItem("zomo_show_recents") !== "off";
+  let viewMode = localStorage.getItem("zomo_view") || "list";
+  let storageTimer = null;
+
+  const fmtSize = (b) => {
+    if (!b) return "0 B";
+    const u = ["B", "KB", "MB", "GB", "TB"];
+    const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), u.length - 1);
+    return (b / Math.pow(1024, i)).toFixed(i > 1 ? 1 : 0) + " " + u[i];
+  };
+  const fmtDate = (sec) => {
+    if (!sec) return "Unknown";
+    return new Date(sec * 1000).toLocaleString();
+  };
+  function escHtml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function hideToast() {
+    const t = document.getElementById("toast");
+    clearTimeout(t._tid);
+    t.classList.remove("show");
+  }
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    if (!msg) return hideToast();
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  function thumbUrl(path) { return convertFileSrc ? convertFileSrc(path) : ""; }
+
+  /* Hardware Back Button Hook */
+  window.__zomoBack = () => {
+    if (document.getElementById("viewer").classList.contains("open")) { closeViewer(); return true; }
+    if (["folderBackdrop","renameBackdrop","actionBackdrop","detailsBackdrop","settingsBackdrop","sortBackdrop"].some(id => document.getElementById(id).classList.contains("open"))) {
+      closeSheets(); return true;
+    }
+    if (document.getElementById("searchWrap").classList.contains("open")) {
+      document.getElementById("searchWrap").classList.remove("open"); return true;
+    }
+    if (inTrash) { goHome(); return true; }
+    if (selectMode) { exitSelectMode(); return true; }
+    if (inBrowser) {
+      if (pathStack.length) {
+        const prev = pathStack.pop();
+        openBrowser(prev, prev.split("/").pop() || "Storage");
+      } else goHome();
+      return true;
+    }
+    return false;
+  };
+
+  /* Preferences */
+  function applyPrefs() {
+    const theme = localStorage.getItem("zomo_theme") || "light";
+    const glass = localStorage.getItem("zomo_glass") || "off";
+    showHidden = localStorage.getItem("zomo_hidden") === "on";
+    showRecents = localStorage.getItem("zomo_show_recents") !== "off";
+    viewMode = localStorage.getItem("zomo_view") || "list";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.glass = glass;
+    document.getElementById("darkSwitch").classList.toggle("on", theme === "dark");
+    document.getElementById("glassSwitch").classList.toggle("on", glass === "on");
+    document.getElementById("hiddenSwitch").classList.toggle("on", showHidden);
+    document.getElementById("recentsSwitch").classList.toggle("on", showRecents);
+    const rs = document.getElementById("recentsSection");
+    if (rs) rs.style.display = showRecents ? "block" : "none";
+    document.querySelectorAll(".list").forEach(el => el.classList.toggle("grid-view", viewMode === "grid"));
+    const vi = document.getElementById("viewIcon");
+    if (vi) {
+      vi.innerHTML = viewMode === "grid"
+        ? '<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>'
+        : '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>';
+    }
+  }
+  function toggleViewMode() {
+    viewMode = viewMode === "grid" ? "list" : "grid";
+    localStorage.setItem("zomo_view", viewMode);
+    applyPrefs();
+  }
+  function toggleRecents() {
+    showRecents = !showRecents;
+    localStorage.setItem("zomo_show_recents", showRecents ? "on" : "off");
+    applyPrefs();
+    if (showRecents && !inBrowser) loadHome();
+  }
+  function toggleDark() {
+    localStorage.setItem("zomo_theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    applyPrefs();
+  }
+  function toggleGlass() {
+    localStorage.setItem("zomo_glass", document.documentElement.dataset.glass === "on" ? "off" : "on");
+    applyPrefs();
+  }
+  function toggleHidden() {
+    localStorage.setItem("zomo_hidden", showHidden ? "off" : "on");
+    applyPrefs();
+    if (inBrowser && !inTrash && !activeCategory) openBrowser(currentPath, document.getElementById("pageTitle").textContent);
+  }
+  function requestAllFiles() {
+    if (androidBridge?.openAllFilesSettings) androidBridge.openAllFilesSettings();
+    else toast("All Files Access is managed in Android Settings");
+  }
+
+  /* Sorting */
+  function updateSortUI() {
+    const labels = { name: "Name", date: "Date", size: "Size", type: "Type" };
+    const arrow = sortDir === "asc" ? "↑" : "↓";
+    document.getElementById("sortLabel").textContent = `${labels[sortKey] || "Name"} ${arrow}`;
+    ["name","date","size","type"].forEach(k => {
+      const opt = document.querySelector(`.sort-opt[data-sort="${k}"]`);
+      const ind = document.getElementById(`sdir-${k}`);
+      if (opt) opt.classList.toggle("active", k === sortKey);
+      if (ind) ind.textContent = k === sortKey ? arrow : "";
+    });
+  }
+  function openSortSheet() { updateSortUI(); document.getElementById("sortBackdrop").classList.add("open"); }
+  function setSort(key) {
+    if (sortKey === key) sortDir = sortDir === "asc" ? "desc" : "asc";
+    else { sortKey = key; sortDir = (key === "date" || key === "size") ? "desc" : "asc"; }
+    localStorage.setItem("zomo_sort", sortKey);
+    localStorage.setItem("zomo_sort_dir", sortDir);
+    updateSortUI();
+    if (inBrowser && !inTrash) renderList("browserList", lastBrowserItems);
+  }
+  function sortItems(entries) {
+    const arr = (entries || []).slice();
+    const mul = sortDir === "asc" ? 1 : -1;
+    arr.sort((a, b) => {
+      if (a.is_dir !== b.is_dir) return a.is_dir ? -1 : 1;
+      if (sortKey === "size") return ((a.size || 0) - (b.size || 0)) * mul;
+      if (sortKey === "date") return ((a.modified || 0) - (b.modified || 0)) * mul;
+      if (sortKey === "type") {
+        const ta = (a.ext || "").toLowerCase(), tb = (b.ext || "").toLowerCase();
+        if (ta !== tb) return ta.localeCompare(tb) * mul;
+      }
+      return a.name.toLowerCase().localeCompare(b.name.toLowerCase()) * mul;
+    });
+    return arr;
+  }
+
+  /* Rust Bridge */
+  async function callRust(cmd, args = {}) {
+    if (invoke) return await invoke(cmd, args);
+    if (cmd === "get_storage_info") return { root: "/storage/emulated/0", total_bytes: 64e9, used_bytes: 28.4e9, free_bytes: 35.6e9, used_percent: 44.3, has_permission: true };
+    if (cmd === "get_category_breakdown") return { picture_bytes: 8.2e9, video_bytes: 11.4e9, audio_bytes: 2.1e9, docs_bytes: 1.5e9, apps_bytes: 0.9e9, other_bytes: 4.3e9 };
+    if (cmd === "get_trash_count") return 0;
+    if (cmd === "list_trash") return [];
+    if (cmd === "read_text_preview") return "Sample preview text from Rustfiles.";
+    return [
+      { name: "Documents", path: "/storage/emulated/0/Documents", is_dir: true, size: 0, ext: "", item_count: 8, modified: 1700000200 },
+      { name: "Notes.txt", path: "/storage/emulated/0/Notes.txt", is_dir: false, size: 2048, ext: "txt", modified: 1700000100 }
+    ];
+  }
+
+  function colorFor(e) {
+    if (e.is_dir) return "yellow";
+    if (IMG_EXTS.has(e.ext)) return "pink";
+    if (VID_EXTS.has(e.ext)) return "orange";
+    if (AUD_EXTS.has(e.ext)) return "violet";
+    if (["apk","apks","xapk"].includes(e.ext)) return "teal";
+    if (["pdf","doc","docx","xls","xlsx","ppt","pptx"].includes(e.ext)) return "indigo";
+    return "sky";
+  }
+  function iconSvg(e) {
+    if (e.is_dir) return '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>';
+    if (IMG_EXTS.has(e.ext)) return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/></svg>';
+    if (VID_EXTS.has(e.ext)) return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="M17 10l4-2v8l-4-2z"/></svg>';
+    if (AUD_EXTS.has(e.ext)) return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+  }
+
+  /* Universal File Opening + Swipe/Pinch Photo Gallery */
+  let zoomState = { scale: 1, tx: 0, ty: 0 };
+  function applyImgTransform(img) {
+    if (!img) return;
+    img.style.transform = `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`;
+  }
+  function renderGalleryPhoto(idx) {
+    if (!photoGallery.length) return;
+    photoIndex = (idx + photoGallery.length) % photoGallery.length;
+    const item = photoGallery[photoIndex];
+    activeItem = item;
+    zoomState = { scale: 1, tx: 0, ty: 0 };
+    const url = thumbUrl(item.path);
+    document.getElementById("viewerTitle").textContent = item.name;
+    const ctr = document.getElementById("galleryCounter");
+    ctr.style.display = photoGallery.length > 1 ? "block" : "none";
+    ctr.textContent = `${photoIndex + 1} / ${photoGallery.length}`;
+    const body = document.getElementById("viewerBody");
+    body.innerHTML = `
+      ${photoGallery.length > 1 ? `<button class="v-nav prev" onclick="event.stopPropagation(); renderGalleryPhoto(${photoIndex - 1})">‹</button>` : ""}
+      <img id="galleryImg" src="${escHtml(url)}" alt="" />
+      ${photoGallery.length > 1 ? `<button class="v-nav next" onclick="event.stopPropagation(); renderGalleryPhoto(${photoIndex + 1})">›</button>` : ""}
+    `;
+    bindPhotoGestures(document.getElementById("galleryImg"), body);
+  }
+  function bindPhotoGestures(img, container) {
+    if (!img || !container) return;
+    let startX = 0, startY = 0, panStartX = 0, panStartY = 0, pinchDist = 0, pinchScale = 1, swiping = false, lastTap = 0;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    container.ontouchstart = (e) => {
+      if (e.touches.length === 2) {
+        swiping = false;
+        pinchDist = dist(e.touches);
+        pinchScale = zoomState.scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTap < 270) {
+          zoomState = zoomState.scale > 1.2 ? { scale: 1, tx: 0, ty: 0 } : { scale: 2.3, tx: 0, ty: 0 };
+          img.style.transition = "transform 0.2s ease";
+          applyImgTransform(img);
+          setTimeout(() => { if (img) img.style.transition = ""; }, 220);
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        panStartX = zoomState.tx;
+        panStartY = zoomState.ty;
+        swiping = true;
+      }
+    };
+    container.ontouchmove = (e) => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
+        const next = Math.min(4, Math.max(1, pinchScale * (dist(e.touches) / pinchDist)));
+        zoomState.scale = next;
+        if (next <= 1.02) { zoomState.tx = 0; zoomState.ty = 0; }
+        applyImgTransform(img);
+      } else if (e.touches.length === 1 && swiping) {
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (zoomState.scale > 1.05) {
+          e.preventDefault();
+          zoomState.tx = panStartX + dx;
+          zoomState.ty = panStartY + dy;
+          applyImgTransform(img);
+        } else if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          e.preventDefault();
+          img.style.transform = `translateX(${dx * 0.4}px)`;
+        }
+      }
+    };
+    container.ontouchend = (e) => {
+      if (e.touches.length === 0) {
+        if (swiping && zoomState.scale <= 1.05 && e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 65 && photoGallery.length > 1) {
+            renderGalleryPhoto(photoIndex + (dx < 0 ? 1 : -1));
+            return;
+          }
+          img.style.transition = "transform 0.18s ease";
+          applyImgTransform(img);
+          setTimeout(() => { if (img) img.style.transition = ""; }, 200);
+        }
+        swiping = false;
+        pinchDist = 0;
+      }
+    };
+  }
+
+  async function openFileSmart(item, elId) {
+    activeItem = item;
+    const ext = (item.ext || "").toLowerCase();
+    const url = thumbUrl(item.path);
+    const ctr = document.getElementById("galleryCounter");
+    ctr.style.display = "none";
+    document.getElementById("viewerBody").ontouchstart = null;
+    document.getElementById("viewerBody").ontouchmove = null;
+    document.getElementById("viewerBody").ontouchend = null;
+
+    if (IMG_EXTS.has(ext) && url) {
+      const srcItems = (document.getElementById(elId || lastListId)?._items) || [item];
+      photoGallery = srcItems.filter(x => !x.is_dir && IMG_EXTS.has((x.ext || "").toLowerCase()));
+      const idx = photoGallery.findIndex(x => x.path === item.path);
+      document.getElementById("viewer").classList.add("open");
+      renderGalleryPhoto(idx >= 0 ? idx : 0);
+      return;
+    }
+    if (VID_EXTS.has(ext) && url) {
+      document.getElementById("viewerTitle").textContent = item.name;
+      document.getElementById("viewerBody").innerHTML = `<video controls autoplay playsinline src="${escHtml(url)}"></video>`;
+      document.getElementById("viewer").classList.add("open");
+      return;
+    }
+    if (AUD_EXTS.has(ext) && url) {
+      document.getElementById("viewerTitle").textContent = item.name;
+      document.getElementById("viewerBody").innerHTML = `
+        <div class="audio-stage">
+          <div class="audio-disc"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3 style="font-size:15px;word-break:break-word;margin-bottom:4px;">${escHtml(item.name)}</h3>
+          <p style="font-size:12px;opacity:.75;">${fmtSize(item.size)}</p>
+          <audio controls autoplay src="${escHtml(url)}"></audio>
+        </div>`;
+      document.getElementById("viewer").classList.add("open");
+      return;
+    }
+    if (TXT_EXTS.has(ext)) {
+      try {
+        const text = await callRust("read_text_preview", { path: item.path });
+        document.getElementById("viewerTitle").textContent = item.name;
+        document.getElementById("viewerBody").innerHTML = `<pre class="text-pre">${escHtml(text || "(Empty file)")}</pre>`;
+        document.getElementById("viewer").classList.add("open");
+        return;
+      } catch (e) { toast(String(e)); }
+    }
+    // PDF, Office, APK, ZIP, and every other file -> Android native ACTION_VIEW intent!
+    if (androidBridge?.openFile) {
+      const res = androidBridge.openFile(item.path, "");
+      if (res && res !== "OK" && res !== "PERMISSION_INSTALL") toast(res);
+    } else {
+      toast(`Open "${item.name}" with system app on Android`);
+    }
+  }
+  function closeViewer() {
+    document.getElementById("viewer").classList.remove("open");
+    const body = document.getElementById("viewerBody");
+    body.innerHTML = "";
+    body.ontouchstart = null; body.ontouchmove = null; body.ontouchend = null;
+    document.getElementById("galleryCounter").style.display = "none";
+  }
+  function openActiveWithApp() {
+    if (!activeItem) return;
+    if (androidBridge?.openWithChooser) {
+      const res = androidBridge.openWithChooser(activeItem.path, "");
+      if (res && res !== "OK") toast(res);
+    } else toast("System Open With available on Android");
+  }
+  function shareActive() {
+    if (!activeItem) return;
+    if (androidBridge?.shareFile) {
+      const res = androidBridge.shareFile(activeItem.path, "");
+      if (res && res !== "OK") toast(res);
+    } else toast("Share sheet available on Android");
+  }
+
+  /* Breadcrumbs */
+  function renderBreadcrumbs() {
+    const bar = document.getElementById("crumbsBar");
+    if (inTrash || activeCategory || !currentPath.startsWith(currentRoot)) {
+      bar.innerHTML = "";
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+    const rel = currentPath.slice(currentRoot.length).split("/").filter(Boolean);
+    let acc = currentRoot;
+    let html = `<span class="crumb ${rel.length === 0 ? 'current' : ''}" onclick="openBrowser('${currentRoot.replace(/'/g,"\\'")}', 'Storage')">Internal</span>`;
+    rel.forEach((seg, i) => {
+      acc += "/" + seg;
+      const p = acc.replace(/'/g,"\\'");
+      html += `<span style="color:var(--muted);font-size:12px;">›</span><span class="crumb ${i === rel.length - 1 ? 'current' : ''}" onclick="openBrowser('${p}', '${seg.replace(/'/g,"\\'")}')">${escHtml(seg)}</span>`;
+    });
+    bar.innerHTML = html;
+    bar.scrollLeft = bar.scrollWidth;
+  }
+
+  /* Multi-Select Helpers */
+  function toggleSelectMode() {
+    if (selectMode) exitSelectMode();
+    else {
+      selectMode = true;
+      selectedPaths.clear();
+      updateSelectUI();
+    }
+  }
+  function exitSelectMode() {
+    selectMode = false;
+    selectedPaths.clear();
+    updateSelectUI();
+  }
+  function updateSelectUI() {
+    const listEl = document.getElementById("browserList");
+    if (listEl) listEl.classList.toggle("select-mode", selectMode);
+    document.getElementById("selBar").classList.toggle("show", selectMode);
+    document.getElementById("selCount").textContent = `${selectedPaths.size} sel`;
+    const btn = document.getElementById("selectToggleBtn");
+    if (btn) btn.textContent = selectMode ? "Done" : "Select";
+    if (listEl) {
+      listEl.querySelectorAll(".row").forEach((r, idx) => {
+        const it = listEl._items?.[idx];
+        r.classList.toggle("selected", !!(it && selectedPaths.has(it.path)));
+      });
+    }
+  }
+  function toggleSelectItem(item) {
+    if (selectedPaths.has(item.path)) selectedPaths.delete(item.path);
+    else selectedPaths.add(item.path);
+    updateSelectUI();
+  }
+  function selectAllToggle() {
+    const items = document.getElementById("browserList")?._items || [];
+    if (selectedPaths.size >= items.length && items.length > 0) selectedPaths.clear();
+    else items.forEach(i => selectedPaths.add(i.path));
+    updateSelectUI();
+  }
+  function multiClipboard(mode) {
+    if (!selectedPaths.size) return toast("No items selected");
+    const items = (document.getElementById("browserList")?._items || []).filter(i => selectedPaths.has(i.path));
+    clipboard = { mode, items };
+    exitSelectMode();
+    document.getElementById("clipLabel").textContent = `${mode === "move" ? "Cut" : "Copied"}: ${items.length} item${items.length === 1 ? "" : "s"}`;
+    document.getElementById("clipBar").classList.add("show");
+    toast("Navigate to destination folder and tap Paste");
+  }
+  async function multiTrash() {
+    const paths = Array.from(selectedPaths);
+    if (!paths.length) return;
+    if (!confirm(`Move ${paths.length} item${paths.length === 1 ? "" : "s"} to Recycle Bin?`)) return;
+    let done = 0;
+    for (const path of paths) {
+      try { await callRust("move_to_trash", { path }); done++; } catch (_) {}
+    }
+    exitSelectMode();
+    toast(`Moved ${done} item${done === 1 ? "" : "s"} to Recycle Bin`);
+    await refreshStorage();
+    await refreshTrashBadge();
+    refreshCurrentView();
+  }
+
+  let lpTimer = null, lpMoved = false;
+  function rowTouchStart(idx, elId, ev) {
+    if (elId !== "browserList" || inTrash) return;
+    lpMoved = false;
+    lpTimer = setTimeout(() => {
+      if (!lpMoved) {
+        const item = document.getElementById(elId)?._items?.[idx];
+        if (item) {
+          selectMode = true;
+          selectedPaths.add(item.path);
+          updateSelectUI();
+          if (navigator.vibrate) navigator.vibrate(25);
+        }
+      }
+    }, 450);
+  }
+  function rowTouchMove() { lpMoved = true; clearTimeout(lpTimer); }
+  function rowTouchEnd() { clearTimeout(lpTimer); }
+
+  /* Render Lists */
+  function renderList(elId, entries) {
+    const el = document.getElementById(elId);
+    const sorted = sortItems(entries);
+    if (elId === "browserList") {
+      lastBrowserItems = entries || [];
+      document.getElementById("browserCount").textContent = `${sorted.length} item${sorted.length === 1 ? "" : "s"}`;
+      el.classList.toggle("select-mode", selectMode);
+    }
+    el.classList.toggle("grid-view", viewMode === "grid");
+    if (!sorted.length) {
+      el.innerHTML = `<div class="card row" style="justify-content:center;color:var(--muted);">No files found</div>`;
+      el._items = [];
+      return;
+    }
+    el.innerHTML = sorted.map((e, i) => {
+      const isImg = !e.is_dir && IMG_EXTS.has(e.ext);
+      const url = isImg ? thumbUrl(e.path) : "";
+      const delay = Math.min(i, 10) * 18;
+      const sel = (elId === "browserList" && selectedPaths.has(e.path)) ? "selected" : "";
+      return `
+      <div class="row card ${sel}" style="animation-delay:${delay}ms" onclick="onItemTap(${i}, '${elId}')" ontouchstart="rowTouchStart(${i}, '${elId}', event)" ontouchmove="rowTouchMove()" ontouchend="rowTouchEnd()" ontouchcancel="rowTouchEnd()">
+        <div class="check-dot">✓</div>
+        <div class="thumb-wrap ${colorFor(e)}">
+          ${iconSvg(e)}
+          ${url ? `<img class="thumb" loading="lazy" decoding="async" src="${escHtml(url)}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
+        </div>
+        <div class="row-meta">
+          <h4>${escHtml(e.name)}</h4>
+          <p>${e.is_dir ? `${e.item_count ?? 0} items` : `${(e.ext || "file").toUpperCase()} • ${fmtSize(e.size)}`}</p>
+        </div>
+        <button class="more-btn" aria-label="More actions" onclick="event.stopPropagation(); openActions(${i}, '${elId}')">⋮</button>
+      </div>`;
+    }).join("");
+    el._items = sorted;
+  }
+
+  function renderTrashList(entries) {
+    const el = document.getElementById("browserList");
+    document.getElementById("browserCount").textContent = `${entries.length} trashed item${entries.length === 1 ? "" : "s"}`;
+    if (!entries.length) {
+      el.innerHTML = `<div class="card row" style="justify-content:center;color:var(--muted);">Recycle Bin is empty</div>`;
+      return;
+    }
+    el.innerHTML = entries.map((e, i) => `
+      <div class="row card" style="animation-delay:${Math.min(i,10)*20}ms;cursor:default;">
+        <div class="thumb-wrap ${e.is_dir ? 'yellow' : 'rose'}">${iconSvg(e)}</div>
+        <div class="row-meta">
+          <h4>${escHtml(e.name)}</h4>
+          <p>${e.is_dir ? "Folder" : `${(e.ext || "file").toUpperCase()} • ${fmtSize(e.size)}`}</p>
+        </div>
+        <div class="row-actions">
+          <button class="mini-btn restore" onclick="restoreItem('${e.id.replace(/'/g,"\\'")}')">Restore</button>
+          <button class="mini-btn del" onclick="purgeTrashItem('${e.id.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </div>`).join("");
+  }
+
+  function onItemTap(idx, elId) {
+    const item = document.getElementById(elId)._items[idx];
+    if (!item) return;
+    if (selectMode && elId === "browserList") {
+      toggleSelectItem(item);
+      return;
+    }
+    lastListId = elId;
+    if (item.is_dir) {
+      pathStack.push(currentPath);
+      openBrowser(item.path, item.name);
+    } else {
+      openFileSmart(item, elId);
+    }
+  }
+
+  /* File Actions Sheet */
+  function openActions(idx, elId) {
+    const item = document.getElementById(elId)._items[idx];
+    if (!item) return;
+    activeItem = item;
+    document.getElementById("actionTitle").textContent = item.name;
+    document.getElementById("actionSub").textContent = item.is_dir ? `Folder • ${item.item_count ?? 0} items` : `${(item.ext || "file").toUpperCase()} • ${fmtSize(item.size)}`;
+    const acts = [];
+    if (!item.is_dir) {
+      acts.push(`<div class="action-item" onclick="closeSheets(); openFileSmart(activeItem)">📂 Open</div>`);
+      acts.push(`<div class="action-item" onclick="closeSheets(); openActiveWithApp()">↗️ Open With Another App</div>`);
+      acts.push(`<div class="action-item" onclick="closeSheets(); shareActive()">📤 Share</div>`);
+    } else {
+      acts.push(`<div class="action-item" onclick="closeSheets(); pathStack.push(currentPath); openBrowser(activeItem.path, activeItem.name)">📂 Open Folder</div>`);
+    }
+    acts.push(`<div class="action-item" onclick="closeSheets(); openRenameSheet()">✏️ Rename</div>`);
+    acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('copy')">📋 Copy</div>`);
+    acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('move')">✂️ Move</div>`);
+    acts.push(`<div class="action-item" onclick="closeSheets(); showDetails()">ℹ️ Details</div>`);
+    acts.push(`<div class="action-item danger" onclick="closeSheets(); deleteItem(activeItem.path)">🗑️ Move to Recycle Bin</div>`);
+    document.getElementById("actionList").innerHTML = acts.join("");
+    document.getElementById("actionBackdrop").classList.add("open");
+  }
+
+  /* Copy / Move / Paste */
+  function setClipboard(mode) {
+    if (!activeItem) return;
+    clipboard = { mode, items: [activeItem] };
+    document.getElementById("clipLabel").textContent = `${mode === "move" ? "Cut" : "Copied"}: ${activeItem.name}`;
+    document.getElementById("clipBar").classList.add("show");
+    toast(`Navigate to destination folder and tap Paste`);
+  }
+  function clearClipboard() {
+    clipboard = null;
+    document.getElementById("clipBar").classList.remove("show");
+  }
+  async function pasteHere() {
+    if (!clipboard || !clipboard.items?.length) return;
+    if (inTrash) return toast("Cannot paste into Recycle Bin");
+    try {
+      const cmd = clipboard.mode === "move" ? "move_entry" : "copy_entry";
+      let count = 0;
+      for (const it of clipboard.items) {
+        await callRust(cmd, { src: it.path, destDir: currentPath });
+        count++;
+      }
+      toast(`${clipboard.mode === "move" ? "Moved" : "Copied"} ${count} item${count === 1 ? "" : "s"}`);
+      clearClipboard();
+      await refreshStorage();
+      if (inBrowser && !activeCategory) openBrowser(currentPath, document.getElementById("pageTitle").textContent);
+    } catch (e) { toast(String(e)); }
+  }
+
+  /* Rename & Details */
+  function openRenameSheet() {
+    if (!activeItem) return;
+    document.getElementById("renameInput").value = activeItem.name;
+    document.getElementById("renameBackdrop").classList.add("open");
+    setTimeout(() => document.getElementById("renameInput").focus(), 100);
+  }
+  async function confirmRename() {
+    const newName = document.getElementById("renameInput").value.trim();
+    if (!newName || !activeItem) return;
+    try {
+      await callRust("rename_entry", { oldPath: activeItem.path, newName });
+      closeSheets();
+      toast(`Renamed to "${newName}"`);
+      refreshCurrentView();
+    } catch (e) { toast(String(e)); }
+  }
+  async function showDetails() {
+    if (!activeItem) return;
+    try {
+      const info = await callRust("get_entry_info", { path: activeItem.path });
+      document.getElementById("detailsBody").innerHTML = `
+        <div class="detail-row"><span>Name</span><span>${escHtml(info.name)}</span></div>
+        <div class="detail-row"><span>Type</span><span>${info.is_dir ? "Folder" : (info.ext || "File").toUpperCase()}</span></div>
+        <div class="detail-row"><span>Size</span><span>${fmtSize(info.size)} (${info.size.toLocaleString()} B)</span></div>
+        ${info.is_dir ? `<div class="detail-row"><span>Contents</span><span>${info.item_count} items</span></div>` : ""}
+        <div class="detail-row"><span>Modified</span><span>${fmtDate(info.modified)}</span></div>
+        <div class="detail-row"><span>Location</span><span>${escHtml(info.path)}</span></div>
+      `;
+      document.getElementById("detailsBackdrop").classList.add("open");
+    } catch (e) { toast(String(e)); }
+  }
+
+  /* Create Folder / File */
+  function setCreateMode(mode) {
+    createMode = mode;
+    document.getElementById("modeFolder").classList.toggle("active", mode === "folder");
+    document.getElementById("modeFile").classList.toggle("active", mode === "file");
+    document.getElementById("createTitle").textContent = mode === "folder" ? "Enter Folder Name" : "Enter File Name";
+    document.getElementById("folderNameInput").placeholder = mode === "folder" ? "e.g. Projects" : "e.g. notes.txt";
+  }
+  async function confirmCreate() {
+    const name = document.getElementById("folderNameInput").value.trim();
+    if (!name) return;
+    try {
+      const cmd = createMode === "folder" ? "create_folder" : "create_file";
+      await callRust(cmd, { parent: currentPath, name });
+      document.getElementById("folderNameInput").value = "";
+      closeSheets();
+      toast(`Created "${name}"`);
+      await refreshStorage();
+      refreshCurrentView();
+    } catch (e) { toast(String(e)); }
+  }
+
+  /* Recycle Bin */
+  async function deleteItem(path) {
+    if (!confirm("Move this item to Recycle Bin?")) return;
+    try {
+      await callRust("move_to_trash", { path });
+      toast("Moved to Recycle Bin");
+      await refreshStorage();
+      await refreshTrashBadge();
+      refreshCurrentView();
+    } catch (e) { toast(String(e)); }
+  }
+  async function openTrash() {
+    inTrash = true; activeCategory = null; pathStack = [];
+    setHeaderMode(true, "Recycle Bin");
+    document.getElementById("crumbsBar").style.display = "none";
+    document.getElementById("segBar").style.display = "none";
+    document.getElementById("sortBtn").style.display = "none";
+    document.getElementById("emptyBinBtn").style.display = "inline-flex";
+    renderTrashList(await callRust("list_trash"));
+  }
+  async function restoreItem(id) {
+    try {
+      await callRust("restore_from_trash", { id });
+      toast("Restored");
+      await refreshStorage(); await refreshTrashBadge();
+      renderTrashList(await callRust("list_trash"));
+    } catch (e) { toast(String(e)); }
+  }
+  async function purgeTrashItem(id) {
+    if (!confirm("Permanently delete this item?")) return;
+    try {
+      await callRust("delete_from_trash", { id });
+      toast("Deleted permanently");
+      await refreshStorage(); await refreshTrashBadge();
+      renderTrashList(await callRust("list_trash"));
+    } catch (e) { toast(String(e)); }
+  }
+  async function confirmEmptyTrash() {
+    if (!confirm("Empty Recycle Bin? All items will be permanently deleted.")) return;
+    try {
+      const n = await callRust("empty_trash");
+      toast(`Deleted ${n} item${n === 1 ? "" : "s"}`);
+      await refreshStorage(); await refreshTrashBadge();
+      renderTrashList([]);
+    } catch (e) { toast(String(e)); }
+  }
+
+  /* Live Storage, Category Rings & Badge */
+  const RING_CIRC = 87.96;
+  let lastStorageInfo = { total_bytes: 0, used_bytes: 0, free_bytes: 0, used_percent: 0 };
+  function setRing(key, bytes, denom, labelOverride) {
+    const szEl = document.getElementById(`sz-${key}`);
+    const fgEl = document.getElementById(`rg-${key}`);
+    const pcEl = document.getElementById(`pc-${key}`);
+    const pct = denom > 0 ? Math.min(100, (bytes / denom) * 100) : 0;
+    if (szEl) szEl.textContent = labelOverride || fmtSize(bytes);
+    if (pcEl) pcEl.textContent = pct > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+    if (fgEl) fgEl.style.strokeDashoffset = (RING_CIRC * (1 - pct / 100)).toFixed(2);
+  }
+  async function refreshBreakdown() {
+    try {
+      const b = await callRust("get_category_breakdown");
+      const totalSpace = lastStorageInfo.total_bytes || (b.picture_bytes + b.video_bytes + b.audio_bytes + b.docs_bytes + b.apps_bytes + b.other_bytes) || 1;
+      setRing("picture", b.picture_bytes, totalSpace);
+      setRing("video", b.video_bytes, totalSpace);
+      setRing("audio", b.audio_bytes, totalSpace);
+      setRing("docs", b.docs_bytes, totalSpace);
+      setRing("apps", b.apps_bytes, totalSpace);
+      // My File shows real Internal Storage used / total matching hero card
+      setRing("other", lastStorageInfo.used_bytes, lastStorageInfo.total_bytes || 1, fmtSize(lastStorageInfo.used_bytes));
+    } catch (_) {}
+  }
+  async function refreshStorage() {
+    try {
+      const info = await callRust("get_storage_info");
+      lastStorageInfo = info;
+      currentRoot = info.root || currentRoot;
+      if (!inBrowser) currentPath = currentRoot;
+      document.getElementById("storageUsedText").textContent = `${fmtSize(info.used_bytes)} of ${fmtSize(info.total_bytes)} used`;
+      document.getElementById("storagePctText").textContent = `${Math.round(info.used_percent)}%`;
+      document.getElementById("storageBar").style.width = `${Math.min(100, Math.max(4, info.used_percent))}%`;
+      document.getElementById("heroSub").textContent = info.has_permission ? `${fmtSize(info.free_bytes)} free` : "All Files Access Required";
+      document.getElementById("permBanner").classList.toggle("show", !info.has_permission);
+    } catch (_) {}
+  }
+  async function refreshTrashBadge() {
+    try {
+      const c = await callRust("get_trash_count");
+      document.getElementById("binCountBadge").textContent = `${c} item${c === 1 ? "" : "s"}`;
+    } catch (_) {}
+  }
+  function refreshCurrentView() {
+    if (inTrash) openTrash();
+    else if (inBrowser && activeCategory) openCategory(activeCategory, document.getElementById("pageTitle").textContent);
+    else if (inBrowser) openBrowser(currentPath, document.getElementById("pageTitle").textContent);
+    else loadHome();
+  }
+
+  /* Navigation */
+  async function loadHome() {
+    await refreshStorage();
+    await refreshTrashBadge();
+    refreshBreakdown();
+    if (showRecents) {
+      renderList("recentList", (await callRust("scan_category", { category: "recents" })).slice(0, 6));
+    }
+  }
+  function setHeaderMode(browser, title) {
+    inBrowser = browser;
+    document.getElementById("pageTitle").textContent = title;
+    document.getElementById("homeView").classList.toggle("active", !browser);
+    document.getElementById("browserView").classList.toggle("active", browser);
+    document.getElementById("navHome").classList.toggle("active", !browser);
+    document.getElementById("navFiles").classList.toggle("active", browser && !inTrash);
+    document.getElementById("leftBtn").classList.toggle("hidden-btn", !browser);
+    if (!inTrash) {
+      document.getElementById("segBar").style.display = "grid";
+      document.getElementById("sortBtn").style.display = "inline-flex";
+      document.getElementById("selectToggleBtn").style.display = "inline-flex";
+      document.getElementById("emptyBinBtn").style.display = "none";
+    } else {
+      document.getElementById("selectToggleBtn").style.display = "none";
+    }
+  }
+  async function openBrowser(path, title) {
+    inTrash = false; activeCategory = null; currentPath = path;
+    setHeaderMode(true, title);
+    renderBreadcrumbs();
+    document.getElementById("tabStorage").classList.add("active");
+    document.getElementById("tabRecents").classList.remove("active");
+    try { renderList("browserList", await callRust("list_dir", { path, showHidden })); }
+    catch (e) { toast(String(e)); }
+  }
+  async function openCategory(cat, title) {
+    inTrash = false; activeCategory = cat; pathStack = [];
+    setHeaderMode(true, title);
+    renderBreadcrumbs();
+    renderList("browserList", await callRust("scan_category", { category: cat }));
+  }
+  async function switchSeg(tab) {
+    inTrash = false;
+    document.getElementById("tabStorage").classList.toggle("active", tab === "storage");
+    document.getElementById("tabRecents").classList.toggle("active", tab === "recents");
+    if (tab === "storage") openBrowser(currentPath, "Storage");
+    else { activeCategory = "recents"; renderBreadcrumbs(); renderList("browserList", await callRust("scan_category", { category: "recents" })); }
+  }
+  function goHome() { inTrash = false; activeCategory = null; pathStack = []; setHeaderMode(false, "Rustfiles"); loadHome(); }
+
+  /* Modals & Events */
+  function openSettings() { document.getElementById("settingsBackdrop").classList.add("open"); }
+  function closeSheets() {
+    ["folderBackdrop","renameBackdrop","actionBackdrop","detailsBackdrop","settingsBackdrop","sortBackdrop"]
+      .forEach(id => document.getElementById(id).classList.remove("open"));
+  }
+  document.getElementById("openRootCard").onclick = () => openBrowser(currentRoot, "Storage");
+  document.getElementById("newFolderBtn").onclick = () => { setCreateMode("folder"); document.getElementById("folderBackdrop").classList.add("open"); };
+  document.getElementById("leftBtn").onclick = () => {
+    if (inBrowser) window.__zomoBack();
+  };
+  document.getElementById("searchToggle").onclick = () => {
+    const w = document.getElementById("searchWrap");
+    w.classList.toggle("open");
+    if (w.classList.contains("open")) document.getElementById("searchInput").focus();
+  };
+  let searchTimer;
+  document.getElementById("searchInput").oninput = (e) => {
+    clearTimeout(searchTimer);
+    const q = e.target.value.trim();
+    if (!q) return;
+    searchTimer = setTimeout(async () => {
+      inTrash = false; activeCategory = "search";
+      setHeaderMode(true, `Search: ${q}`);
+      renderBreadcrumbs();
+      renderList("browserList", await callRust("search_files", { query: q }));
+    }, 260);
+  };
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshStorage(); refreshTrashBadge(); } });
+  window.addEventListener("focus", () => { refreshStorage(); refreshTrashBadge(); });
+  storageTimer = setInterval(() => { if (!document.hidden) { refreshStorage(); refreshTrashBadge(); } }, 5000);
+
+  applyPrefs();
+  updateSortUI();
+  loadHome();
+</script>
+</body>
+</html>

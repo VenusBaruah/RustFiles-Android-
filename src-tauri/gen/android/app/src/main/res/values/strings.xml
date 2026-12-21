@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Rustfiles</string>
+    <string name="main_activity_title">Rustfiles</string>
+</resources>
