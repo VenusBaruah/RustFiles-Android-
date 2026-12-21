@@ -48,9 +48,11 @@ jobs:
           workspaces: src-tauri
 
       - name: Install tauri-cli v2
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-tauri@2
+        run: |
+          if ! command -v cargo-binstall >/dev/null 2>&1; then
+            curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+          fi
+          cargo binstall tauri-cli --version "^2" --no-confirm || cargo install tauri-cli --version "^2" --locked
 
       - name: Configure optional release signing
         env:
