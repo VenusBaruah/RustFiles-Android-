@@ -54,7 +54,7 @@ jobs:
           fi
           cargo binstall tauri-cli --version "^2" --no-confirm || cargo install tauri-cli --version "^2" --locked
 
-      - name: Configure optional release signing
+      - name: Configure release signing (uses secrets or ephemeral fallback)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -69,24 +69,29 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
-            echo "BUILD_MODE=release" >> "$GITHUB_ENV"
           else
-            echo "No signing secrets found; building debug-signed arm64 APK."
-            echo "BUILD_MODE=debug" >> "$GITHUB_ENV"
+            echo "No signing secrets found; generating ephemeral signing keystore for optimized release APK (~5 MB)."
+            keytool -genkeypair -v \
+              -keystore src-tauri/gen/android/app/zomo-release.jks \
+              -alias rustfiles -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "rustfiles-ci" -keypass "rustfiles-ci" \
+              -dname "CN=Rustfiles, OU=Mobile, O=Rustfiles, L=CI, ST=CI, C=US"
+            cat > src-tauri/gen/android/keystore.properties <<EOF
+          storeFile=zomo-release.jks
+          storePassword=rustfiles-ci
+          keyAlias=rustfiles
+          keyPassword=rustfiles-ci
+          EOF
           fi
 
-      - name: Build arm64 APK
+      - name: Build arm64 release APK
         run: |
-          if [ "$BUILD_MODE" = "release" ]; then
-            cargo tauri android build --apk --target aarch64
-            SRC="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk"
-          else
-            cargo tauri android build --apk --debug --target aarch64
-            SRC="src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
-          fi
+          cargo tauri android build --apk --target aarch64
+          SRC="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk"
           TAG="${GITHUB_REF_NAME:-dev}"
           mkdir -p dist
           cp "$SRC" "dist/Rustfiles-${TAG}-arm64.apk"
+          ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
