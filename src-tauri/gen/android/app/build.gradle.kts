@@ -57,7 +57,10 @@ android {
             }
         }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseKs = keystoreProperties.getProperty("storeFile")
+            if (releaseKs != null && file(releaseKs).exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                enable = true
             }

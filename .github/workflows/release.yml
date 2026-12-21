@@ -23,20 +23,34 @@ jobs:
           java-version: "17"
 
       - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK 26
+        shell: bash
         run: |
-          yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> $GITHUB_ENV
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" "ndk;26.3.11579264" || \
+            "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "ndk;26.3.11579264"
+          echo "NDK_HOME=$SDK/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
       - name: Setup Rust & Android target
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
 
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
       - name: Install tauri-cli v2
-        run: cargo install tauri-cli --version "^2" --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-tauri@2
 
       - name: Configure optional release signing
         env:
@@ -53,10 +67,10 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
-            echo "BUILD_MODE=release" >> $GITHUB_ENV
+            echo "BUILD_MODE=release" >> "$GITHUB_ENV"
           else
             echo "No signing secrets found; building debug-signed arm64 APK."
-            echo "BUILD_MODE=debug" >> $GITHUB_ENV
+            echo "BUILD_MODE=debug" >> "$GITHUB_ENV"
           fi
 
       - name: Build arm64 APK
