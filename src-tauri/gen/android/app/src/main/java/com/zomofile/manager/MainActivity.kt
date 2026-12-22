@@ -15,7 +15,14 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.FileProvider
+import org.json.JSONArray
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class MainActivity : TauriActivity() {
   override val handleBackNavigation: Boolean = false
@@ -177,6 +184,95 @@ class MainActivity : TauriActivity() {
         "OK"
       } catch (e: Exception) {
         e.message ?: "Failed to share file"
+      }
+    }
+
+    @JavascriptInterface
+    fun shareMultiple(pathsJson: String): String {
+      return try {
+        val arr = JSONArray(pathsJson)
+        val uris = ArrayList<Uri>()
+        for (i in 0 until arr.length()) {
+          val file = File(arr.getString(i))
+          if (file.exists() && file.isFile) {
+            uris.add(FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", file))
+          }
+        }
+        if (uris.isEmpty()) return "No files to share"
+        val intent = if (uris.size == 1) {
+          Intent(Intent.ACTION_SEND).apply {
+            type = "*/*"
+            putExtra(Intent.EXTRA_STREAM, uris[0])
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+          }
+        } else {
+          Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "*/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+          }
+        }
+        val chooser = Intent.createChooser(intent, "Share ${uris.size} file(s)").apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runOnUiThread { startActivity(chooser) }
+        "OK"
+      } catch (e: Exception) {
+        e.message ?: "Failed to share files"
+      }
+    }
+
+    private fun zipAddFile(zos: ZipOutputStream, file: File, entryName: String) {
+      if (file.isDirectory) {
+        val children = file.listFiles() ?: return
+        if (children.isEmpty()) {
+          val dirName = if (entryName.endsWith("/")) entryName else "$entryName/"
+          zos.putNextEntry(ZipEntry(dirName))
+          zos.closeEntry()
+        } else {
+          for (child in children) {
+            zipAddFile(zos, child, "$entryName/${child.name}")
+          }
+        }
+        return
+      }
+      val buf = ByteArray(16384)
+      BufferedInputStream(FileInputStream(file), buf.size).use { bis ->
+        zos.putNextEntry(ZipEntry(entryName))
+        var n: Int
+        while (bis.read(buf).also { n = it } != -1) {
+          zos.write(buf, 0, n)
+        }
+        zos.closeEntry()
+      }
+    }
+
+    @JavascriptInterface
+    fun compressToZip(pathsJson: String, outZipPath: String): String {
+      return try {
+        val arr = JSONArray(pathsJson)
+        if (arr.length() == 0) return "Nothing selected"
+        var target = File(outZipPath)
+        if (target.exists()) {
+          val base = target.nameWithoutExtension
+          val parent = target.parentFile
+          var idx = 1
+          while (target.exists() && idx < 1000) {
+            target = File(parent, "$base ($idx).zip")
+            idx++
+          }
+        }
+        ZipOutputStream(BufferedOutputStream(FileOutputStream(target))).use { zos ->
+          for (i in 0 until arr.length()) {
+            val file = File(arr.getString(i))
+            if (file.exists() && file.absolutePath != target.absolutePath) {
+              zipAddFile(zos, file, file.name)
+            }
+          }
+        }
+        "OK:${target.name}"
+      } catch (e: Exception) {
+        e.message ?: "Compression failed"
       }
     }
 

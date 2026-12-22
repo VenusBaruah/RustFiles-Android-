@@ -4,7 +4,7 @@ An ultra-fast, lightweight Android File Manager built with **Rust + Tauri v2** a
 
 ## Downloads (Versioned APKs)
 
-Grab the latest installable `arm64-v8a` APK from the **[Releases](https://github.com/VenusBaruah/RustFiles-Android-/releases)** page.
+Grab the latest installable `arm64-v8a` APK from the **[Releases](https://github.com/veDi2523/RustFiles-Android-/releases)** page.
 
 ## Features
 

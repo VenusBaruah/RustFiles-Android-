@@ -231,11 +231,11 @@
     border-radius: 26px;
     padding: 20px;
     color: #fff;
-    background: linear-gradient(135deg, #9174ff 0%, #704ef4 55%, #5a37e5 100%);
-    box-shadow: 0 18px 34px rgba(91, 56, 230, 0.28);
+    background: linear-gradient(135deg, var(--purple-1) 0%, var(--purple-2) 55%, var(--purple-3) 100%);
+    box-shadow: 0 18px 34px rgba(91, 56, 230, 0.24);
     margin-bottom: 18px;
     cursor: pointer;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
   }
   .hero:active { transform: scale(0.98); }
   .hero-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
@@ -675,10 +675,10 @@
     border: none;
     color: #fff;
     font-size: 24px;
-    background: linear-gradient(135deg, #8c6eff, #5b38e6);
-    box-shadow: 0 10px 20px rgba(114, 80, 245, 0.34);
+    background: linear-gradient(135deg, var(--purple-1), var(--purple-3));
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
     cursor: pointer;
-    transition: transform 0.14s ease;
+    transition: transform 0.14s ease, background 0.25s ease;
   }
   .fab:active { transform: scale(0.9); }
 
@@ -779,8 +779,18 @@
     content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
     background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); transition: transform 0.2s ease;
   }
-  .switch.on { background: linear-gradient(90deg, #8c6eff, #2dd4bf); }
+  .switch.on { background: linear-gradient(90deg, var(--purple-1), #2dd4bf); }
   .switch.on::after { transform: translateX(22px); }
+
+  /* Accent Color Swatches */
+  .accent-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent;
+    cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+  }
+  .swatch:active { transform: scale(0.9); }
+  .swatch.active { border-color: var(--text); transform: scale(1.1); }
 
   .action-item {
     display: flex; align-items: center; gap: 12px; padding: 13px 12px;
@@ -1015,6 +1025,8 @@
   <div class="sel-bar" id="selBar">
     <span class="scount" id="selCount">0</span>
     <button class="sbtn" onclick="selectAllToggle()">All</button>
+    <button class="sbtn" onclick="multiShare()">Share</button>
+    <button class="sbtn" onclick="multiCompress()">Zip</button>
     <button class="sbtn" onclick="multiClipboard('copy')">Copy</button>
     <button class="sbtn" onclick="multiClipboard('move')">Move</button>
     <button class="sbtn danger" onclick="multiTrash()">Trash</button>
@@ -1113,6 +1125,18 @@
     <div class="toggle-row">
       <div><strong style="font-size:14px;display:block;">Show Recent Files</strong><span style="font-size:12px;color:var(--muted);">Display Recent Files on the home page</span></div>
       <div class="switch" id="recentsSwitch" onclick="toggleRecents()"></div>
+    </div>
+    <div class="toggle-row" style="flex-direction:column;align-items:flex-start;">
+      <strong style="font-size:14px;display:block;">Accent Colour</strong>
+      <span style="font-size:12px;color:var(--muted);">Pick your theme highlight colour</span>
+      <div class="accent-row" id="accentSwatches">
+        <button class="swatch" data-accent="purple" style="background:linear-gradient(135deg,#8c6eff,#5b38e6)" onclick="setAccent('purple')" aria-label="Purple"></button>
+        <button class="swatch" data-accent="blue" style="background:linear-gradient(135deg,#60a5fa,#2563eb)" onclick="setAccent('blue')" aria-label="Blue"></button>
+        <button class="swatch" data-accent="green" style="background:linear-gradient(135deg,#34d399,#059669)" onclick="setAccent('green')" aria-label="Emerald"></button>
+        <button class="swatch" data-accent="pink" style="background:linear-gradient(135deg,#f472b6,#db2777)" onclick="setAccent('pink')" aria-label="Rose"></button>
+        <button class="swatch" data-accent="orange" style="background:linear-gradient(135deg,#fb923c,#ea580c)" onclick="setAccent('orange')" aria-label="Orange"></button>
+        <button class="swatch" data-accent="indigo" style="background:linear-gradient(135deg,#818cf8,#4f46e5)" onclick="setAccent('indigo')" aria-label="Indigo"></button>
+      </div>
     </div>
     <div class="toggle-row" style="cursor:pointer;" onclick="requestAllFiles()">
       <div><strong style="font-size:14px;display:block;">All Files Access</strong><span style="font-size:12px;color:var(--muted);">Open Android storage permission settings</span></div>
@@ -1231,6 +1255,29 @@
     return false;
   };
 
+  const ACCENTS = {
+    purple: ["#8c6eff", "#7250f5", "#5b38e6"],
+    blue:   ["#60a5fa", "#3b82f6", "#2563eb"],
+    green:  ["#34d399", "#10b981", "#059669"],
+    pink:   ["#f472b6", "#ec4899", "#db2777"],
+    orange: ["#fb923c", "#f97316", "#ea580c"],
+    indigo: ["#818cf8", "#6366f1", "#4f46e5"]
+  };
+  function setAccent(name) {
+    if (!ACCENTS[name]) name = "purple";
+    localStorage.setItem("zomo_accent", name);
+    applyAccent();
+  }
+  function applyAccent() {
+    const name = localStorage.getItem("zomo_accent") || "purple";
+    const pal = ACCENTS[name] || ACCENTS.purple;
+    const r = document.documentElement.style;
+    r.setProperty("--purple-1", pal[0]);
+    r.setProperty("--purple-2", pal[1]);
+    r.setProperty("--purple-3", pal[2]);
+    document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("active", s.dataset.accent === name));
+  }
+
   /* Preferences */
   function applyPrefs() {
     const theme = localStorage.getItem("zomo_theme") || "light";
@@ -1240,6 +1287,7 @@
     viewMode = localStorage.getItem("zomo_view") || "list";
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.glass = glass;
+    applyAccent();
     document.getElementById("darkSwitch").classList.toggle("on", theme === "dark");
     document.getElementById("glassSwitch").classList.toggle("on", glass === "on");
     document.getElementById("hiddenSwitch").classList.toggle("on", showHidden);
@@ -1587,6 +1635,42 @@
     document.getElementById("clipBar").classList.add("show");
     toast("Navigate to destination folder and tap Paste");
   }
+  function multiShare() {
+    const paths = Array.from(selectedPaths);
+    if (!paths.length) return toast("No items selected");
+    if (androidBridge?.shareMultiple) {
+      const res = androidBridge.shareMultiple(JSON.stringify(paths));
+      if (res && res !== "OK") toast(res);
+      else exitSelectMode();
+    } else toast("Share sheet available on Android");
+  }
+  async function compressPaths(paths, defaultBaseName) {
+    if (!paths.length) return;
+    const zipName = `${defaultBaseName}.zip`;
+    const baseDir = (inBrowser && !activeCategory && !inTrash) ? currentPath : (paths[0].split("/").slice(0, -1).join("/") || currentRoot);
+    const outPath = `${baseDir}/${zipName}`;
+    if (androidBridge?.compressToZip) {
+      toast("Compressing...");
+      const res = androidBridge.compressToZip(JSON.stringify(paths), outPath);
+      if (res && res.startsWith("OK:")) {
+        toast(`Created ${res.slice(3)}`);
+        await refreshStorage();
+        refreshCurrentView();
+      } else {
+        toast(res || "Compression failed");
+      }
+    } else {
+      toast(`Compress to "${zipName}" available on Android`);
+    }
+  }
+  async function multiCompress() {
+    const paths = Array.from(selectedPaths);
+    if (!paths.length) return toast("No items selected");
+    const first = (document.getElementById("browserList")?._items || []).find(i => i.path === paths[0]);
+    const base = paths.length === 1 && first ? first.name.replace(/\.[^.]+$/, "") : `Rustfiles_Archive_${Date.now()}`;
+    await compressPaths(paths, base);
+    exitSelectMode();
+  }
   async function multiTrash() {
     const paths = Array.from(selectedPaths);
     if (!paths.length) return;
@@ -1711,6 +1795,7 @@
       acts.push(`<div class="action-item" onclick="closeSheets(); pathStack.push(currentPath); openBrowser(activeItem.path, activeItem.name)">📂 Open Folder</div>`);
     }
     acts.push(`<div class="action-item" onclick="closeSheets(); openRenameSheet()">✏️ Rename</div>`);
+    acts.push(`<div class="action-item" onclick="closeSheets(); compressPaths([activeItem.path], activeItem.is_dir ? activeItem.name : activeItem.name.replace(/\\.[^.]+$/, ''))">🗜️ Compress (ZIP)</div>`);
     acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('copy')">📋 Copy</div>`);
     acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('move')">✂️ Move</div>`);
     acts.push(`<div class="action-item" onclick="closeSheets(); showDetails()">ℹ️ Details</div>`);
