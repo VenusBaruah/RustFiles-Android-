@@ -430,20 +430,43 @@
   .pill-btn.danger { color: #f43f5e; border-color: rgba(244, 63, 94, 0.26); }
   .item-count-pill { font-size: 11px; color: var(--muted); font-weight: 600; }
 
+  /* Grid Size Adjuster Slider */
+  .grid-slider-wrap {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .grid-slider-wrap.show { display: flex; }
+  .grid-slider {
+    flex: 1;
+    accent-color: var(--purple-1);
+    height: 4px;
+    cursor: pointer;
+  }
+
   /* File Rows, Grid View & Thumbnails */
   .list { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
   .list.grid-view {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(var(--grid-cols, 2), minmax(0, 1fr));
+    gap: calc(12px - var(--grid-cols, 2) * 1px);
     width: 100%;
     min-width: 0;
   }
   .list.grid-view .row {
     flex-direction: column;
     align-items: stretch;
-    padding: 8px;
-    gap: 7px;
+    padding: calc(11px - var(--grid-cols, 2) * 1px);
+    gap: 6px;
     position: relative;
     min-width: 0;
     max-width: 100%;
@@ -451,22 +474,54 @@
   }
   .list.grid-view .thumb-wrap {
     width: 100%;
-    height: clamp(88px, 28vw, 120px);
-    border-radius: 13px;
+    height: auto;
+    aspect-ratio: 1 / 0.88;
+    border-radius: 12px;
   }
   .list.grid-view .row-meta { text-align: center; width: 100%; min-width: 0; }
-  .list.grid-view .row-meta h4 { font-size: 12px; }
-  .list.grid-view .row-meta p { font-size: 10.5px; }
+  .list.grid-view .row-meta h4 { font-size: clamp(10px, calc(15px - var(--grid-cols, 2) * 1.1px), 12.5px); }
+  .list.grid-view .row-meta p { font-size: 9.5px; }
   .list.grid-view .more-btn {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
-    background: rgba(15, 14, 28, 0.5);
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    background: rgba(15, 14, 28, 0.52);
     color: #fff;
-    border-radius: 9px;
+    border-radius: 8px;
     backdrop-filter: blur(6px);
+    z-index: 3;
+  }
+  .ext-badge {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(15, 14, 28, 0.65);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    z-index: 2;
+    backdrop-filter: blur(4px);
+  }
+  .play-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(15, 14, 28, 0.58);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    z-index: 2;
+    pointer-events: none;
   }
   .list.grid-view .row-actions {
     justify-content: center;
@@ -805,6 +860,45 @@
   .detail-row span:first-child { color: var(--muted); flex-shrink: 0; }
   .detail-row span:last-child { text-align: right; word-break: break-all; font-weight: 600; }
 
+  /* Anchored Three-Dot Popover Menu */
+  .pop-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    background: transparent;
+  }
+  .pop-backdrop.open { display: block; }
+  .pop-menu {
+    position: fixed;
+    min-width: 210px;
+    max-width: min(260px, calc(100vw - 24px));
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    z-index: 71;
+    animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pop-head {
+    padding: 6px 10px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .pop-head strong { font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pop-head small { font-size: 10.5px; color: var(--muted); }
+  .pop-menu .action-item { padding: 10px 10px; font-size: 13px; border-radius: 11px; gap: 10px; }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
   /* Full-screen Media / Text Viewer */
   .viewer {
     position: fixed;
@@ -1017,6 +1111,11 @@
           </button>
         </div>
       </div>
+      <div class="grid-slider-wrap" id="gridSliderWrap">
+        <span>Grid</span>
+        <input class="grid-slider" id="gridSlider" type="range" min="2" max="5" step="1" value="2" oninput="setGridCols(this.value)" />
+        <span id="gridColsLabel">2 cols</span>
+      </div>
       <div class="list" id="browserList"></div>
     </section>
   </main>
@@ -1088,11 +1187,13 @@
   </div>
 </div>
 
-<!-- File Actions Sheet -->
-<div class="backdrop" id="actionBackdrop" onclick="if(event.target===this)closeSheets()">
-  <div class="settings-sheet">
-    <h3 id="actionTitle" style="font-size:16px;font-weight:800;margin-bottom:2px;word-break:break-all;"></h3>
-    <p id="actionSub" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></p>
+<!-- Anchored Three-Dots Context Popover -->
+<div class="pop-backdrop" id="actionBackdrop" onclick="if(event.target===this)closeSheets()">
+  <div class="pop-menu" id="actionMenu">
+    <div class="pop-head">
+      <strong id="actionTitle"></strong>
+      <small id="actionSub"></small>
+    </div>
     <div id="actionList"></div>
   </div>
 </div>
@@ -1204,7 +1305,66 @@
   let showHidden = localStorage.getItem("zomo_hidden") === "on";
   let showRecents = localStorage.getItem("zomo_show_recents") !== "off";
   let viewMode = localStorage.getItem("zomo_view") || "list";
+  let gridCols = parseInt(localStorage.getItem("zomo_grid_cols") || "2", 10);
+  if (isNaN(gridCols) || gridCols < 2 || gridCols > 5) gridCols = 2;
   let storageTimer = null;
+  let videoAnimTimers = [];
+  let thumbCallbacks = {};
+  let thumbSeq = 0;
+
+  window.__zomoThumbCb = (cbId, frames) => {
+    const fn = thumbCallbacks[cbId];
+    delete thumbCallbacks[cbId];
+    if (fn) fn(frames);
+  };
+
+  const thumbObserver = ("IntersectionObserver" in window)
+    ? new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const wrap = en.target;
+          thumbObserver.unobserve(wrap);
+          const path = wrap.dataset.tpath;
+          const kind = wrap.dataset.tkind;
+          if (!path || !kind || !androidBridge?.requestThumbAsync) return;
+          const cbId = `tc_${++thumbSeq}`;
+          thumbCallbacks[cbId] = (frames) => {
+            if (!frames || !frames.length || !document.body.contains(wrap)) return;
+            const img = document.createElement("img");
+            img.className = "thumb";
+            img.alt = "";
+            img.src = frames[0];
+            img.onload = () => img.classList.add("loaded");
+            wrap.appendChild(img);
+            if (kind === "video" && frames.length > 1) {
+              let idx = 0;
+              const tid = setInterval(() => {
+                if (!document.body.contains(img)) { clearInterval(tid); return; }
+                idx = (idx + 1) % frames.length;
+                img.src = frames[idx];
+              }, 1300);
+              videoAnimTimers.push(tid);
+            }
+          };
+          androidBridge.requestThumbAsync(path, kind, cbId);
+        });
+      }, { rootMargin: "120px" })
+    : null;
+
+  function clearVideoTimers() {
+    videoAnimTimers.forEach(id => clearInterval(id));
+    videoAnimTimers = [];
+  }
+
+  function setGridCols(val) {
+    gridCols = Math.min(5, Math.max(2, parseInt(val, 10) || 2));
+    localStorage.setItem("zomo_grid_cols", String(gridCols));
+    document.documentElement.style.setProperty("--grid-cols", String(gridCols));
+    const lbl = document.getElementById("gridColsLabel");
+    if (lbl) lbl.textContent = `${gridCols} cols`;
+    const sl = document.getElementById("gridSlider");
+    if (sl && String(sl.value) !== String(gridCols)) sl.value = String(gridCols);
+  }
 
   const fmtSize = (b) => {
     if (!b) return "0 B";
@@ -1295,6 +1455,9 @@
     const rs = document.getElementById("recentsSection");
     if (rs) rs.style.display = showRecents ? "block" : "none";
     document.querySelectorAll(".list").forEach(el => el.classList.toggle("grid-view", viewMode === "grid"));
+    setGridCols(gridCols);
+    const gsw = document.getElementById("gridSliderWrap");
+    if (gsw) gsw.classList.toggle("show", viewMode === "grid" && inBrowser && !inTrash);
     const vi = document.getElementById("viewIcon");
     if (vi) {
       vi.innerHTML = viewMode === "grid"
@@ -1705,8 +1868,17 @@
   function rowTouchMove() { lpMoved = true; clearTimeout(lpTimer); }
   function rowTouchEnd() { clearTimeout(lpTimer); }
 
-  /* Render Lists */
+  /* Render Lists with Rich Thumbnails (Photos, Moving Videos, PDFs, APKs, Docs) */
+  function thumbKindFor(e) {
+    if (e.is_dir) return "";
+    const ext = (e.ext || "").toLowerCase();
+    if (VID_EXTS.has(ext)) return "video";
+    if (ext === "pdf") return "pdf";
+    if (ext === "apk") return "apk";
+    return "";
+  }
   function renderList(elId, entries) {
+    if (elId === "browserList") clearVideoTimers();
     const el = document.getElementById(elId);
     const sorted = sortItems(entries);
     if (elId === "browserList") {
@@ -1721,25 +1893,33 @@
       return;
     }
     el.innerHTML = sorted.map((e, i) => {
-      const isImg = !e.is_dir && IMG_EXTS.has(e.ext);
+      const ext = (e.ext || "").toLowerCase();
+      const isImg = !e.is_dir && IMG_EXTS.has(ext);
       const url = isImg ? thumbUrl(e.path) : "";
+      const tkind = thumbKindFor(e);
+      const showExt = !e.is_dir && !isImg && ext;
       const delay = Math.min(i, 10) * 18;
       const sel = (elId === "browserList" && selectedPaths.has(e.path)) ? "selected" : "";
       return `
       <div class="row card ${sel}" style="animation-delay:${delay}ms" onclick="onItemTap(${i}, '${elId}')" ontouchstart="rowTouchStart(${i}, '${elId}', event)" ontouchmove="rowTouchMove()" ontouchend="rowTouchEnd()" ontouchcancel="rowTouchEnd()">
         <div class="check-dot">✓</div>
-        <div class="thumb-wrap ${colorFor(e)}">
+        <div class="thumb-wrap ${colorFor(e)}" ${tkind ? `data-tpath="${escHtml(e.path)}" data-tkind="${tkind}"` : ""}>
           ${iconSvg(e)}
           ${url ? `<img class="thumb" loading="lazy" decoding="async" src="${escHtml(url)}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
+          ${tkind === "video" ? `<span class="play-dot">▶</span>` : ""}
+          ${showExt ? `<span class="ext-badge">${escHtml(ext.slice(0,4).toUpperCase())}</span>` : ""}
         </div>
         <div class="row-meta">
           <h4>${escHtml(e.name)}</h4>
           <p>${e.is_dir ? `${e.item_count ?? 0} items` : `${(e.ext || "file").toUpperCase()} • ${fmtSize(e.size)}`}</p>
         </div>
-        <button class="more-btn" aria-label="More actions" onclick="event.stopPropagation(); openActions(${i}, '${elId}')">⋮</button>
+        <button class="more-btn" aria-label="More actions" onclick="event.stopPropagation(); openActions(${i}, '${elId}', this)">⋮</button>
       </div>`;
     }).join("");
     el._items = sorted;
+    if (thumbObserver) {
+      el.querySelectorAll(".thumb-wrap[data-tkind]").forEach(w => thumbObserver.observe(w));
+    }
   }
 
   function renderTrashList(entries) {
@@ -1779,8 +1959,8 @@
     }
   }
 
-  /* File Actions Sheet */
-  function openActions(idx, elId) {
+  /* Anchored Three-Dots Popover Menu */
+  function openActions(idx, elId, anchorBtn) {
     const item = document.getElementById(elId)._items[idx];
     if (!item) return;
     activeItem = item;
@@ -1789,7 +1969,7 @@
     const acts = [];
     if (!item.is_dir) {
       acts.push(`<div class="action-item" onclick="closeSheets(); openFileSmart(activeItem)">📂 Open</div>`);
-      acts.push(`<div class="action-item" onclick="closeSheets(); openActiveWithApp()">↗️ Open With Another App</div>`);
+      acts.push(`<div class="action-item" onclick="closeSheets(); openActiveWithApp()">↗️ Open With</div>`);
       acts.push(`<div class="action-item" onclick="closeSheets(); shareActive()">📤 Share</div>`);
     } else {
       acts.push(`<div class="action-item" onclick="closeSheets(); pathStack.push(currentPath); openBrowser(activeItem.path, activeItem.name)">📂 Open Folder</div>`);
@@ -1799,9 +1979,38 @@
     acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('copy')">📋 Copy</div>`);
     acts.push(`<div class="action-item" onclick="closeSheets(); setClipboard('move')">✂️ Move</div>`);
     acts.push(`<div class="action-item" onclick="closeSheets(); showDetails()">ℹ️ Details</div>`);
-    acts.push(`<div class="action-item danger" onclick="closeSheets(); deleteItem(activeItem.path)">🗑️ Move to Recycle Bin</div>`);
+    acts.push(`<div class="action-item danger" onclick="closeSheets(); deleteItem(activeItem.path)">🗑️ Recycle Bin</div>`);
     document.getElementById("actionList").innerHTML = acts.join("");
-    document.getElementById("actionBackdrop").classList.add("open");
+
+    const bd = document.getElementById("actionBackdrop");
+    const menu = document.getElementById("actionMenu");
+    bd.classList.add("open");
+
+    // Position anchored to the tapped three-dots button
+    if (anchorBtn && anchorBtn.getBoundingClientRect) {
+      const rect = anchorBtn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      menu.style.visibility = "hidden";
+      menu.style.left = "0px";
+      menu.style.top = "0px";
+      const mw = menu.offsetWidth || 220;
+      const mh = menu.offsetHeight || 280;
+      let left = rect.right - mw;
+      if (left < 12) left = 12;
+      if (left + mw > vw - 12) left = vw - mw - 12;
+      let top = rect.bottom + 6;
+      let originY = "top";
+      if (top + mh > vh - 20) {
+        top = rect.top - mh - 6;
+        originY = "bottom";
+      }
+      if (top < 16) top = 16;
+      menu.style.transformOrigin = `${originY} right`;
+      menu.style.left = `${Math.round(left)}px`;
+      menu.style.top = `${Math.round(top)}px`;
+      menu.style.visibility = "visible";
+    }
   }
 
   /* Copy / Move / Paste */
@@ -2011,6 +2220,8 @@
     } else {
       document.getElementById("selectToggleBtn").style.display = "none";
     }
+    const gsw = document.getElementById("gridSliderWrap");
+    if (gsw) gsw.classList.toggle("show", viewMode === "grid" && browser && !inTrash);
   }
   async function openBrowser(path, title) {
     inTrash = false; activeCategory = null; currentPath = path;
